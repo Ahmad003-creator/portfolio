@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>درس قياس الزاوية بالراديان</title>
+<style>
+:root{--blue:#3f6fc4;--blue2:#e8f2ff;--teal:#12a38f;--purple:#8b6bd6;--pink:#e5659a;--gold:#eaa22e;--ink:#334b68;--paper:#f5f9ff;--line:#d8e5f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#f4f9ff,#fff7fb);color:var(--ink)}
+header{text-align:center;padding:25px 15px 18px;background:linear-gradient(110deg,#dbeaff,#ece4ff,#ffeef3);border-bottom:1px solid var(--line)}
+h1{margin:0 0 8px;font-size:clamp(24px,4vw,36px);color:#2f5aa8}
+header p{margin:0;font-size:16px}
+main{max-width:1200px;margin:auto;padding:22px}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.menu button{min-height:86px;border:0;border-radius:18px;padding:16px;background:linear-gradient(135deg,#dceeff,#f0e8ff);color:#2f559a;font-size:18px;font-weight:bold;box-shadow:0 5px 14px #b6cde833;cursor:pointer;transition:.2s}
+.menu button:nth-child(2){background:linear-gradient(135deg,#d9f7f2,#e9f4ff)}
+.menu button:nth-child(3){background:linear-gradient(135deg,#fff0d8,#ffe8f1)}
+.menu button:nth-child(4){background:linear-gradient(135deg,#e7e1ff,#f6eaff)}
+.menu button:nth-child(5){background:linear-gradient(135deg,#dff5e3,#e6f3ff)}
+.menu button:nth-child(6){background:linear-gradient(135deg,#ffe4ef,#e7edff)}
+.menu button:hover,.menu button.active{transform:translateY(-2px);outline:3px solid #9bc9f8}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 28px #aec8e526}
+.panel.active{display:block}
+h2{margin-top:0;color:#3562b0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:20px;align-items:start}
+.graph-card,.controls-card,.explain{background:#fbfdff;border:1px solid var(--line);border-radius:18px;padding:15px}
+.graph-card{min-width:0}
+svg{width:100%;height:auto;display:block;background:#fff;border-radius:14px}
+.controls-card label{display:block;font-weight:bold;margin:10px 0 6px}
+#angleInput{width:100%;font-size:23px;text-align:center;padding:12px;border:2px solid #aecbf0;border-radius:12px;color:#2f5aa8;background:#fff;direction:ltr}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.keypad button,.action{border:0;border-radius:10px;padding:10px 6px;font-size:17px;background:#e7f1ff;color:#2f5aa8;cursor:pointer;font-weight:bold}
+.keypad button:hover,.action:hover{filter:brightness(.97);outline:2px solid #a8cffa}
+.keypad .operator{background:#f0eaff;color:#7554b6}
+.keypad .clear{background:#ffe9f0;color:#b44f78}
+.mode-row{display:flex;gap:8px;margin:12px 0}
+.mode-row button{flex:1}
+.mode-row button.selected{background:#c9e8e4;color:#176d69;outline:2px solid #86d1c7}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.action.primary{background:#3f6fc4;color:white}
+.hint{font-size:13px;line-height:1.8;color:#657b96}
+.explain{margin-top:16px;line-height:1.9;background:linear-gradient(135deg,#f1f8ff,#fff7fb)}
+.result{font-size:19px;font-weight:bold;color:#2f5aa8}
+.math{font-family:"Cambria Math","Times New Roman",serif;direction:ltr;unicode-bidi:isolate;display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.9em}.frac .num{padding:0 3px 2px;border-bottom:1.5px solid currentColor}.frac .den{padding:2px 3px 0}.msign{display:inline-block;margin-inline-end:2px}
+footer{text-align:center;padding:22px;color:#58769c;font-weight:bold}
+@media(max-width:800px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:1fr}main{padding:12px}.panel{padding:12px}}
+@media(max-width:420px){.menu button{font-size:15px;padding:10px}.keypad button{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+<h1>درس قياس الزاوية بالراديان</h1>
+<p>بيئة تفاعلية لاستكشاف الزوايا ورسمها وفهم اتجاه دورانها</p>
+</header>
+<main>
+<nav class="menu" aria-label="أقسام الدرس">
+<button class="active" data-panel="p1">1. رسم الزاوية في الوضع القياسي</button>
+<button data-panel="p2">2. التحويل بين الدرجات والراديان</button>
+<button data-panel="p3">3. الزوايا المشتركة</button>
+</nav>
+<section id="p1" class="panel active">
+<h2>رسم الزاوية في الوضع القياسي</h2>
+
+<div class="workspace">
+<div>
+<div class="graph-card">
+<svg id="plane" viewBox="0 0 600 520" role="img" aria-label="رسم تفاعلي للزاوية في الوضع القياسي"></svg>
+</div>
+<div class="explain" id="explanation" aria-live="polite"></div>
+</div>
+<div class="controls-card">
+<label for="angleInput">قياس الزاوية</label>
+<input id="angleInput" value="" inputmode="text" autocomplete="off" aria-label="قياس الزاوية" placeholder="">
+<div class="mode-row">
+<button class="action selected" id="radMode">بالراديان (rad)</button>
+<button class="action" id="degMode">بالدرجات (°)</button>
+</div>
+<div class="keypad" id="keypad">
+<button data-insert="π">π</button><button data-insert="1">1</button><button data-insert="2">2</button><button data-insert="3">3</button>
+<button data-insert="/" class="operator">/</button><button data-insert="4">4</button><button data-insert="5">5</button><button data-insert="6">6</button>
+<button data-insert="−" class="operator">−</button><button data-insert="7">7</button><button data-insert="8">8</button><button data-insert="9">9</button>
+<button data-insert="(" class="operator">(</button><button data-insert=")" class="operator">)</button><button data-insert="0">0</button><button data-insert="+" class="operator">+</button>
+<button id="backspace" class="clear">⌫</button><button id="clear" class="clear">مسح</button>
+</div>
+<div class="actions"><button class="action primary" id="drawBtn">ارسم الزاوية</button></div>
+
+<div id="result" class="result" aria-live="polite"></div>
+</div>
+</div>
+</section>
+<section id="p2" class="panel">
+<h2>التحويل بين الراديان والدرجات</h2>
+<div class="workspace">
+ <div class="controls-card">
+  <label for="convertInput">قياس الزاوية</label>
+  <input id="convertInput" value="" inputmode="text" autocomplete="off" aria-label="قياس الزاوية للتحويل" placeholder="">
+  <div class="mode-row"><button class="action selected" id="convertRad">بالراديان (rad)</button><button class="action" id="convertDeg">بالدرجات (°)</button></div>
+  <div class="keypad" id="convertKeypad">
+   <button data-v="π">π</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button>
+   <button data-v="/" class="operator">/</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button>
+   <button data-v="−" class="operator">−</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button>
+   <button data-v="(" class="operator">(</button><button data-v=")" class="operator">)</button><button data-v="0">0</button><button data-v="+" class="operator">+</button>
+   <button id="convertBack" class="clear">⌫</button><button id="convertClear" class="clear">مسح</button>
+  </div>
+  <div class="actions"><button class="action primary" id="convertBtn">حوّل</button></div>
+ </div>
+ <div>
+  <div class="graph-card" id="conversionResult" aria-live="polite"></div>
+  <div class="explain" style="margin-top:14px"><strong>إرشاد</strong><br>من الدرجات إلى الراديان: نضرب بـ <span class="math"><span class="frac"><span class="num">π</span><span class="den">180</span></span></span>.<br>من الراديان إلى الدرجات: نضرب بـ <span class="math"><span class="frac"><span class="num">180°</span><span class="den">π</span></span></span>.</div>
+ </div>
+</div>
+</section>
+<section id="p3" class="panel">
+<h2>الزوايا المشتركة</h2>
+<div class="workspace">
+ <div class="controls-card">
+  <label for="cotInput">قياس الزاوية</label>
+  <input id="cotInput" value="" inputmode="text" autocomplete="off" aria-label="قياس الزاوية المشتركة" placeholder="">
+  <div class="mode-row"><button class="action selected" id="cotRad">بالراديان (rad)</button><button class="action" id="cotDeg">بالدرجات (°)</button></div>
+  <div class="keypad" id="cotKeypad">
+   <button data-cot="π">π</button><button data-cot="1">1</button><button data-cot="2">2</button><button data-cot="3">3</button>
+   <button data-cot="/" class="operator">/</button><button data-cot="4">4</button><button data-cot="5">5</button><button data-cot="6">6</button>
+   <button data-cot="−" class="operator">−</button><button data-cot="7">7</button><button data-cot="8">8</button><button data-cot="9">9</button>
+   <button data-cot="(" class="operator">(</button><button data-cot=")" class="operator">)</button><button data-cot="0">0</button><button data-cot="+" class="operator">+</button>
+   <button id="cotBack" class="clear">⌫</button><button id="cotClear" class="clear">مسح</button>
+  </div>
+  <div class="actions"><button class="action primary" id="cotBtn">أوجد الزوايا المشتركة</button></div>
+ </div>
+ <div><div class="graph-card" id="cotResult" aria-live="polite"></div></div>
+</div>
+</section>
+</main>
+<footer>إعداد المعلم أحمد عثمان</footer>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.menu button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.menu button').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.panel));
+}));
+let unit='rad';
+const arabicDigits={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','−':'-','⁄':'/','÷':'/'};
+function normalize(s){return [...s].map(c=>arabicDigits[c]??c).join('').replace(/pi/ig,'π').replace(/degree|degrees|°/ig,'').replace(/\s/g,'').replace(/٫/g,'.');}
+function parseAngle(raw){
+ let s=normalize(raw); if(!s) throw Error('اكتب قياس الزاوية أولًا.');
+ if(unit==='deg'){
+   if(!/^[+\-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+\-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(s)) throw Error('في وضع الدرجات، اكتب عددًا أو كسرًا مثل −450 أو 135/2.');
+   if(s.includes('/')){let a=s.split('/');return Number(a[0])/Number(a[1])*Math.PI/180;}
+   return Number(s)*Math.PI/180;
+ }
+ // Parse multiples of pi, optionally divided by a number; also permit plain numeric radians.
+ if(s.includes('π')){
+   let m=s.match(/^([+\-]?(?:\d+(?:\.\d*)?|\.\d+)?)?π(?:\/([+\-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);
+   if(!m) throw Error('اكتب الراديان بصيغة مثل π أو −5π/6 أو 7π/4.');
+   let n=m[1]; if(n===''||n===undefined||n==='+') n=1; else if(n==='-') n=-1; else n=Number(n);
+   let d=m[2]===undefined?1:Number(m[2]); if(!d) throw Error('المقام لا يمكن أن يساوي صفرًا.');
+   return n/d*Math.PI;
+ }
+ if(s.includes('/')){let a=s.split('/');if(a.length!==2||!Number(a[1]))throw Error('تحقق من البسط والمقام.');return Number(a[0])/Number(a[1]);}
+ let n=Number(s);if(!Number.isFinite(n))throw Error('تحقق من قياس الزاوية.');return n;
+}
+function fmtNum(n){return (Math.round(n*1000)/1000).toString().replace('-', '−');}
+function gcd(a,b){return b?gcd(b,a%b):Math.abs(a);}
+function radLabelText(theta){
+ let x=theta/Math.PI, sign=x<0?'−':'', a=Math.abs(x);
+ for(let d=1;d<=48;d++){let n=Math.round(a*d);if(Math.abs(a-n/d)<1e-7){let g=gcd(n,d);n/=g;d/=g;if(n===0)return '0';let top=n===1?'π':n+'π';return sign+(d===1?top:top+'/'+d);}}
+ return fmtNum(theta);
+}
+function radLabel(theta){
+ let x=theta/Math.PI, sign=x<0?'−':'', a=Math.abs(x);
+ for(let d=1;d<=48;d++){let n=Math.round(a*d);if(Math.abs(a-n/d)<1e-7){let g=gcd(n,d);n/=g;d/=g;if(n===0)return '<span class="math">0</span>';let top=n===1?'π':n+'π';let value=d===1?top:`<span class="frac"><span class="num">${top}</span><span class="den">${d}</span></span>`;return `<span class="math">${sign?`<span class="msign">${sign}</span>`:''}${value}</span>`;}}
+ return `<span class="math">${sign?'<span class="msign">'+sign+'</span>':''}${fmtNum(a*Math.PI)}</span>`;
+}
+function degLabel(theta){let d=theta*180/Math.PI;return (d<0?'−':'')+fmtNum(Math.abs(d))+'°';}
+function formatMathHTML(raw){
+ let s=raw.replace(/-/g,'−').replace(/\s/g,'');
+ // Format common fraction forms as a true stacked mathematical fraction.
+ const m=s.match(/^([−+]?)(?:(\d*)π|π|([\d.]+))\/([\d.]+)$/);
+ if(m){let sign=m[1]||'', numerator=m[2]!==undefined?(m[2]||'')+'π':m[3]!==undefined?m[3]:'π'; if(numerator==='π'){} return `<span class="math">${sign?`<span class="msign">${sign}</span>`:''}<span class="frac"><span class="num">${numerator}</span><span class="den">${m[4]}</span></span></span>`;}
+ return `<span class="math">${s.replace(/π/g,'π')}</span>`;
+}
+function updateMathPreview(){const v=$('angleInput').value.trim();$('mathPreview').innerHTML=v?formatMathHTML(v):'';}
+function svgAxisLabel(s,x,y){
+ // SVG cannot host HTML fractions, so render numerator and denominator on separate lines.
+ const m=s.match(/^([−-]?)(?:(\d*)π|π)\/(\d+)$/);
+ if(m){const sign=m[1]==='-'?'−':m[1], num=(m[2]||'')+'π';return `<text x="${x}" y="${y-7}" text-anchor="middle" font-size="14" font-weight="bold" fill="#4f739b">${sign}${num}</text><line x1="${x-15}" y1="${y-3}" x2="${x+15}" y2="${y-3}" stroke="#4f739b" stroke-width="1.2"/><text x="${x}" y="${y+13}" text-anchor="middle" font-size="14" font-weight="bold" fill="#4f739b">${m[3]}</text>`;}
+ return `<text x="${x}" y="${y}" text-anchor="middle" font-size="16" font-weight="bold" fill="#4f739b">${s}</text>`;
+}
+function draw(){
+ const svg=$('plane'); let theta;
+ try{theta=parseAngle($('angleInput').value);}catch(e){$('result').textContent=e.message;$('explanation').textContent='';return;}
+ const deg=theta*180/Math.PI, norm=((deg%360)+360)%360;
+ const cx=300,cy=260,R=190;
+ const polar=(a,r=R)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+ const end=polar(theta);
+ let parts=[];
+ parts.push(`<defs><marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e5659a"/></marker><marker id="arrowRay" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3f6fc4"/></marker></defs>`);
+ parts.push(`<rect x="0" y="0" width="600" height="520" rx="14" fill="#fff"/>`);
+ for(let x=40;x<=560;x+=20)parts.push(`<line x1="${x}" y1="35" x2="${x}" y2="485" stroke="#eaf1fa" stroke-width="1"/>`);
+ for(let y=35;y<=485;y+=20)parts.push(`<line x1="40" y1="${y}" x2="560" y2="${y}" stroke="#eaf1fa" stroke-width="1"/>`);
+ parts.push(`<line x1="35" y1="${cy}" x2="570" y2="${cy}" stroke="#7797bb" stroke-width="2"/><path d="M570 ${cy} l-10 -5 v10 Z" fill="#7797bb"/>`);
+ parts.push(`<line x1="${cx}" y1="490" x2="${cx}" y2="25" stroke="#7797bb" stroke-width="2"/><path d="M${cx} 25 l-5 10 h10 Z" fill="#7797bb"/>`);
+ parts.push(`<text x="553" y="${cy-12}" font-size="18" fill="#52759c">x</text><text x="${cx+12}" y="43" font-size="18" fill="#52759c">y</text><text x="${cx+10}" y="${cy+19}" font-size="14" fill="#52759c">0</text>`);
+ // Axis angle labels follow the selected unit and sign.
+ // Put scale labels farther from the axes. For negative angles, label the clockwise axis values negatively.
+ const axisAngles=[
+   {a:0, pos:0, neg:0},
+   {a:Math.PI/2, pos:Math.PI/2, neg:-3*Math.PI/2},
+   {a:Math.PI, pos:Math.PI, neg:-Math.PI},
+   {a:3*Math.PI/2, pos:3*Math.PI/2, neg:-Math.PI/2}
+ ];
+ axisAngles.forEach(o=>{
+   const p=polar(o.a,R+52);
+   const signed=theta<0?o.neg:o.pos;
+   let label;
+   if(unit==='rad') label=radLabelText(signed);
+   else label=(signed*180/Math.PI<0?'−':'')+fmtNum(Math.abs(signed*180/Math.PI))+'°';
+   parts.push(unit==='rad'?svgAxisLabel(label,p[0],p[1]):`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="16" font-weight="bold" fill="#4f739b">${label}</text>`);
+ });
+ // Initial side
+ parts.push(`<line x1="${cx}" y1="${cy}" x2="${cx+R+10}" y2="${cy}" stroke="#3f6fc4" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowRay)"/>`);
+ // Terminal side
+ parts.push(`<line x1="${cx}" y1="${cy}" x2="${end[0]}" y2="${end[1]}" stroke="#12a38f" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowRay)"/>`);
+ // Draw the direction arc in chunks so multiple turns are visible.
+ const arcRadius=68, abs= Math.abs(theta), dir=theta>=0?1:-1;
+ if(abs>1e-5){
+   const maxDraw=Math.min(abs,Math.PI*8);
+   let first=polar(0,arcRadius), d=`M ${first[0]} ${first[1]}`;
+   const steps=Math.max(36,Math.ceil(maxDraw*22));
+   for(let i=1;i<=steps;i++){
+     const progress=i/steps, a=dir*maxDraw*progress;
+     // Slightly expand the radius with each turn so repeated revolutions remain visible.
+     const rr=arcRadius+Math.min(34, 6*Math.abs(a)/(2*Math.PI));
+     const p=polar(a,rr); d+=` L ${p[0]} ${p[1]}`;
+   }
+   parts.push(`<path d="${d}" fill="none" stroke="#e5659a" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrowBlue)"/>`);
+ }
+ parts.push(`<circle cx="${cx}" cy="${cy}" r="5" fill="#eaa22e"/>`);
+ // Endpoint coordinate direction hint
+ parts.push(`<text x="${end[0]+(end[0]<cx?-12:12)}" y="${end[1]-12}" text-anchor="${end[0]<cx?'end':'start'}" font-size="15" font-weight="bold" fill="#137f7c">ضلع الانتهاء</text>`);
+ parts.push(`<text x="${cx+R-2}" y="${cy+27}" text-anchor="end" font-size="14" fill="#3f6fc4">ضلع الابتداء</text>`);
+ svg.innerHTML=parts.join('');
+ const positive=theta>=0;
+ const remSigned=((deg%360)+360)%360;
+ let quadrant;
+ if(Math.abs(remSigned)<1e-7)quadrant='على المحور السيني الموجب';
+ else if(Math.abs(remSigned-90)<1e-7)quadrant='على المحور الصادي الموجب';
+ else if(Math.abs(remSigned-180)<1e-7)quadrant='على المحور السيني السالب';
+ else if(Math.abs(remSigned-270)<1e-7)quadrant='على المحور الصادي السالب';
+ else if(remSigned<90)quadrant='في الربع الأول';
+ else if(remSigned<180)quadrant='في الربع الثاني';
+ else if(remSigned<270)quadrant='في الربع الثالث';
+ else quadrant='في الربع الرابع';
+ const inputUnit=unit==='rad'?radLabel(theta):`<span class="math">${degLabel(theta)}</span>`;
+ $('result').innerHTML=`القياس: ${inputUnit}<br>ما يكافئه: <span class="math">${degLabel(theta)}</span> = ${radLabel(theta)}`;
+ // Keep the remainder signed: e.g. −500° = one clockwise turn, then −140°.
+ const fullTurns=Math.floor(Math.abs(deg)/360+1e-9);
+ const signedRemainder=deg-(deg<0?-1:1)*fullTurns*360;
+ const remainderText=Math.abs(signedRemainder)<1e-7
+   ? 'دون جزء متبقٍ بعد الدورات الكاملة'
+   : (unit==='rad'?radLabel(signedRemainder*Math.PI/180):`<span class="math">${signedRemainder<0?'−':''}${fmtNum(Math.abs(signedRemainder))}°</span>`);
+ const turnPhrase=fullTurns===0?'لم نكمل دورة كاملة':fullTurns===1?'أكملنا دورة كاملة':`أكملنا ${fullTurns} دورات كاملة`;
+ const direction=theta>1e-10?'عكس اتجاه عقارب الساعة لأن الزاوية موجبة':theta< -1e-10?'مع اتجاه عقارب الساعة لأن الزاوية سالبة':'لا يوجد دوران لأن قياس الزاوية صفر';
+ $('explanation').innerHTML=`<strong>شرح الدوران</strong><br>• <strong>اتجاه الدوران:</strong> ${direction}.<br>• <strong>الدورات الكاملة:</strong> ${turnPhrase}.<br>• <strong>المتبقي بعد الدورات:</strong> ${remainderText}.`;
+}
+$('radMode').addEventListener('click',()=>{unit='rad';$('radMode').classList.add('selected');$('degMode').classList.remove('selected');if($('angleInput').value.trim())draw();});
+$('degMode').addEventListener('click',()=>{unit='deg';$('degMode').classList.add('selected');$('radMode').classList.remove('selected');if($('angleInput').value.trim())draw();});
+$('drawBtn').addEventListener('click',draw);
+$('angleInput').addEventListener('input',()=>{if($('angleInput').value.trim())draw();else{$('plane').innerHTML='';$('result').textContent='';$('explanation').textContent='';}});
+$('angleInput').addEventListener('keydown',e=>{if(e.key==='Enter')draw();});
+$('keypad').addEventListener('click',e=>{const v=e.target.dataset.insert;if(v){const input=$('angleInput');let start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+v+input.value.slice(end);input.focus();input.setSelectionRange(start+v.length,start+v.length);}});
+$('backspace').addEventListener('click',()=>{const i=$('angleInput');let s=i.selectionStart??i.value.length,e=i.selectionEnd??i.value.length;if(s===e&&s>0)s--;i.value=i.value.slice(0,s)+i.value.slice(e);i.focus();i.setSelectionRange(s,s);});
+$('clear').addEventListener('click',()=>{$('angleInput').value='';$('angleInput').focus();});
+$('result').textContent='';
+$('explanation').textContent='';
+
+// Interactive conversion tool; the first section's controls and logic remain untouched.
+let convertUnit='rad';
+const cNorm=s=>[...s].map(c=>({'−':'-','⁄':'/','÷':'/','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'}[c]??c)).join('').replace(/\s/g,'').replace(/pi/ig,'π');
+function cParse(raw){
+ let s=cNorm(raw); if(!s)throw Error('');
+ if(convertUnit==='deg'){
+  if(!/^[+\-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+\-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(s))throw Error('تحقق من قياس الزاوية.');
+  if(s.includes('/')){let a=s.split('/');if(Number(a[1])===0)throw Error('المقام لا يساوي صفرًا.');return {value:Number(a[0])/Number(a[1]),kind:'deg'};}
+  return {value:Number(s),kind:'deg'};
+ }
+ if(s.includes('π')){let m=s.match(/^([+\-]?(?:\d+(?:\.\d*)?|\.\d+)?)?π(?:\/([+\-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);if(!m)throw Error('تحقق من صيغة الراديان.');let n=m[1];if(n===undefined||n===''||n==='+')n=1;else if(n==='-')n=-1;else n=Number(n);let d=m[2]===undefined?1:Number(m[2]);if(!d)throw Error('المقام لا يساوي صفرًا.');return {value:n/d,kind:'pi'};}
+ if(s.includes('/')){let a=s.split('/');if(a.length!==2||!Number(a[1]))throw Error('تحقق من البسط والمقام.');return {value:Number(a[0])/Number(a[1]),kind:'numeric'};}
+ let n=Number(s);if(!Number.isFinite(n))throw Error('تحقق من قياس الزاوية.');return {value:n,kind:'numeric'};
+}
+function cGcd(a,b){a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){let t=a%b;a=b;b=t;}return a||1;}
+function cFrac(n,d,withPi=false){if(d<0){n=-n;d=-d;}let g=cGcd(n,d);n=Math.round(n/g);d=Math.round(d/g);let sign=n<0?'−':'';n=Math.abs(n);let top=(n===1?'':n)+(withPi?'π':'');if(!top)top='0';if(d===1)return `<span class="math">${sign}${top}</span>`;return `<span class="math">${sign}<span class="frac"><span class="num">${top}</span><span class="den">${d}</span></span></span>`;}
+function cRat(raw){
+ let s=cNorm(raw).replace(/-/g,'−');
+ const sign=s.startsWith('−')?-1:1; if(s[0]==='−'||s[0]==='+')s=s.slice(1);
+ if(!s)throw Error('تحقق من قياس الزاوية.');
+ let parts=s.split('/'); if(parts.length>2)throw Error('تحقق من الكسر.');
+ let n=Number(parts[0]),d=parts.length===2?Number(parts[1]):1;
+ if(!Number.isFinite(n)||!Number.isFinite(d)||d===0)throw Error('تحقق من البسط والمقام.');
+ // Rational values are retained exactly for ordinary integer fractions.
+ if(Number.isInteger(n)&&Number.isInteger(d)){n*=sign; if(d<0){n=-n;d=-d;}let g=cGcd(n,d);return {n:n/g,d:d/g,value:n/d};}
+ return {n:sign*n,d,value:sign*n/d};
+}
+function cShow(){
+ const box=$('conversionResult'),raw=$('convertInput').value.trim(); if(!raw){box.innerHTML='';return;}
+ try{
+  const s=cNorm(raw); let out='';
+  if(convertUnit==='deg'){
+   if(/[π]/.test(s))throw Error('اختار وضع الراديان إذا كان القياس يحتوي على π.');
+   const q=cRat(s), n=q.n, d=q.d;
+   // (n/d)° × π/180 = (nπ)/(180d), reduced exactly.
+   const resultNum=n, resultDen=180*d, g=cGcd(resultNum,resultDen), rn=resultNum/g, rd=resultDen/g;
+   const degreeHTML=cFrac(n,d,false), resultHTML=cFrac(rn,rd,true);
+   const approx=q.value*Math.PI/180;
+   const approxText=Number.isInteger(approx)?String(approx):String(Number(approx.toFixed(6)));
+   box.innerHTML=`<h3>التحويل إلى الراديان</h3><div class="result" dir="ltr"><span class="math">${degreeHTML}° × <span class="frac"><span class="num">π</span><span class="den">180</span></span> = ${resultHTML}</span></div><p>إذن القياس بالراديان: ${resultHTML}</p><p dir="ltr" class="math">${cFrac(rn,rd,false)} × π ≈ ${approxText} rad</p>`;
+  } else {
+   if(s.includes('π')){
+    const m=s.match(/^([+−-]?(?:\d+(?:\.\d*)?|\.\d+)?)?π(?:\/([+−-]?\d+(?:\.\d*)?|\.\d+))?$/);
+    if(!m)throw Error('تحقق من صيغة الراديان.');
+    let a=m[1];if(a===undefined||a===''||a==='+')a='1';if(a==='−'||a==='-')a='-1';a=Number(a);
+    let b=m[2]===undefined?1:Number(m[2]);if(!b)throw Error('المقام لا يساوي صفرًا.');
+    const q=cRat(String(a)+'/'+String(b)); const coeffN=q.n,coeffD=q.d;
+    const degreeN=180*coeffN, degreeD=coeffD, g=cGcd(degreeN,degreeD),dn=degreeN/g,dd=degreeD/g;
+    const radHTML=cFrac(coeffN,coeffD,true), degHTML=dd===1?`<span class="math">${String(dn).replace('-','−')}°</span>`:`<span class="math"><span class="frac"><span class="num">${String(dn).replace('-','−')}°</span><span class="den">${dd}</span></span></span>`;
+    box.innerHTML=`<h3>التحويل إلى الدرجات</h3><div class="result" dir="ltr"><span class="math">${radHTML} × <span class="frac"><span class="num">180°</span><span class="den">π</span></span> = ${degHTML}</span></div><p>إذن القياس بالدرجات: <span dir="ltr">${degHTML}</span></p>`;
+   } else {
+    const q=cRat(s), radians=q.value, degrees=radians*180/Math.PI;
+    // Preserve decimal inputs as decimals; do not round them into a fake fraction.
+    const isDecimal = /^[-+]?(?:\d+\.\d*|\.\d+)$/.test(s);
+    const radHTML = isDecimal
+      ? `<span class="math">${s.replace(/-/g,'−')}</span>`
+      : cFrac(q.n,q.d,false);
+    const degreeText=(degrees<0?'−':'')+Number(Math.abs(degrees).toFixed(6)).toString()+'°';
+    box.innerHTML=`<h3>التحويل إلى الدرجات</h3><div class="result" dir="ltr"><span class="math">${radHTML} × <span class="frac"><span class="num">180°</span><span class="den">π</span></span> ≈ ${degreeText}</span></div><p>إذن القياس بالدرجات تقريبًا: <span dir="ltr" class="math">${degreeText}</span></p>`;
+   }
+
+  }
+ }catch(e){box.innerHTML=e.message?`<p>${e.message}</p>`:'';}
+}
+$('convertRad').addEventListener('click',()=>{convertUnit='rad';$('convertRad').classList.add('selected');$('convertDeg').classList.remove('selected');});
+$('convertDeg').addEventListener('click',()=>{convertUnit='deg';$('convertDeg').classList.add('selected');$('convertRad').classList.remove('selected');});
+$('convertBtn').addEventListener('click',cShow);
+$('convertInput').addEventListener('keydown',e=>{if(e.key==='Enter')cShow();});
+$('convertKeypad').addEventListener('click',e=>{let v=e.target.dataset.v;if(v){let i=$('convertInput'),a=i.selectionStart??i.value.length,b=i.selectionEnd??i.value.length;i.value=i.value.slice(0,a)+v+i.value.slice(b);i.focus();i.setSelectionRange(a+v.length,a+v.length);}});
+$('convertBack').addEventListener('click',()=>{let i=$('convertInput'),a=i.selectionStart??i.value.length,b=i.selectionEnd??i.value.length;if(a===b&&a>0)a--;i.value=i.value.slice(0,a)+i.value.slice(b);i.focus();i.setSelectionRange(a,a);});
+$('convertClear').addEventListener('click',()=>{$('convertInput').value='';$('conversionResult').innerHTML='';$('convertInput').focus();});
+
+// Interactive coterminal-angle tool. Independent from the first section.
+let cotUnit='rad';
+function cotParse(raw){
+ let s=[...raw].map(c=>({'−':'-','⁄':'/','÷':'/','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'}[c]??c)).join('').replace(/\s/g,'').replace(/pi/ig,'π');
+ if(!s)throw Error('اكتب قياس الزاوية أولًا.');
+ if(cotUnit==='deg'){
+  if(s.includes('π'))throw Error('اختار الراديان إذا كان القياس يحتوي على π.');
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(s))throw Error('تحقق من قياس الزاوية.');
+  let a=s.split('/'),d=a[1]===undefined?1:Number(a[1]);if(d===0)throw Error('المقام لا يساوي صفرًا.');return {value:Number(a[0])/d*Math.PI/180, exact:false, original:Number(a[0])/d};
+ }
+ if(s.includes('π')){
+  let m=s.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)?)?π(?:\/([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);if(!m)throw Error('اكتب الراديان بصيغة مثل π أو −5π/6 أو 7π/4.');
+  let a=m[1];if(a===undefined||a===''||a==='+')a=1;else if(a==='-')a=-1;else a=Number(a);let b=m[2]===undefined?1:Number(m[2]);if(!b)throw Error('المقام لا يساوي صفرًا.');
+  return {value:a/b*Math.PI,exact:true,n:a,d:b,original:a/b};
+ }
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(s))throw Error('تحقق من قياس الزاوية.');
+ let a=s.split('/'),d=a[1]===undefined?1:Number(a[1]);if(d===0)throw Error('المقام لا يساوي صفرًا.');return {value:Number(a[0])/d,exact:false,original:Number(a[0])/d};
+}
+function cGcd(a,b){a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){let t=a%b;a=b;b=t;}return a||1;}
+function cotMath(n,d,pi){if(d<0){n=-n;d=-d;}let g=cGcd(n,d);n=Math.round(n/g);d=Math.round(d/g);let sign=n<0?'−':'';n=Math.abs(n);let top=pi?(n===1?'π':n+'π'):String(n);if(n===0)top='0';return d===1?`<span class="math">${sign}${top}</span>`:`<span class="math">${sign}<span class="frac"><span class="num">${top}</span><span class="den">${d}</span></span></span>`;}
+function cotExactCoefficient(q, addPeriods){return cotMath(q.n*1+2*addPeriods*q.d,q.d,true);}
+function cotValueHTML(v,q){
+ if(cotUnit==='deg')return `<span class="math">${fmtNum(v*180/Math.PI)}°</span>`;
+ if(q.exact){let coefficient=v/Math.PI;for(let d=1;d<=120;d++){let n=Math.round(coefficient*d);if(Math.abs(coefficient-n/d)<1e-7)return cotMath(n,d,true);}}
+ return `<span class="math">${fmtNum(v)}\,\text{rad}</span>`;
+}
+function cotNumberLine(theta,period){
+ // Always show the central cycle landmarks (−1, 0, +1, ±2 cycles), even when
+ // the entered angle is tiny or very large; extend toward the angle if needed.
+ const cycle=theta/period;
+ let lo=Math.min(-2,Math.floor(cycle)-1), hi=Math.max(2,Math.ceil(cycle)+1);
+ if(hi-lo>10){ if(cycle>2){lo=-2;hi=lo+10;} else if(cycle< -2){hi=2;lo=hi-10;} }
+ const W=700,H=135,left=35,right=665,y=65,x=n=>left+(n-lo)/(hi-lo)*(right-left);let out=[`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="خط أعداد للدورات الكاملة" style="max-width:100%;height:auto;background:#fff"><line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="#86a8cc" stroke-width="3"/>`];
+ out.push(`<path d="M${right-9} ${y-6} L${right} ${y} L${right-9} ${y+6}" fill="none" stroke="#86a8cc" stroke-width="2"/>`);
+ for(let k=lo;k<=hi;k++){let xx=x(k),label=cotUnit==='deg'?(k===0?'0°':`${k<0?'−':''}${Math.abs(k)*360}°`):(k===0?'0':`${k<0?'−':''}${Math.abs(k)*2}π`);out.push(`<line x1="${xx}" y1="${y-10}" x2="${xx}" y2="${y+10}" stroke="${k===0?'#3f6fc4':'#9ab4d2'}" stroke-width="${k===0?3:2}"/><text x="${xx}" y="${y+30}" text-anchor="middle" font-size="12" fill="#52759c">${label}</text><text x="${xx}" y="${y-18}" text-anchor="middle" font-size="11" fill="#7a91ad">${k===0?'الصفر':k<0?'دورات سالبة':'دورات موجبة'}</text>`);}
+ const shownCycle=Math.max(lo,Math.min(hi,cycle)),xx=x(shownCycle);out.push(`<line x1="${xx}" y1="${y-28}" x2="${xx}" y2="${y+12}" stroke="#e5659a" stroke-width="3"/><circle cx="${xx}" cy="${y}" r="6" fill="#e5659a" stroke="#fff" stroke-width="2"/><text x="${Math.max(55,Math.min(W-55,xx))}" y="15" text-anchor="middle" font-size="13" font-weight="bold" fill="#b44f78">زاويتك</text></svg>`);return out.join('');
+}
+function cotShow(){
+ const box=$('cotResult'),raw=$('cotInput').value.trim();if(!raw){box.innerHTML='';return;}
+ try{
+  const q=cotParse(raw),period=2*Math.PI,theta=q.value;
+  // Reduce the given angle to its representative within one positive cycle.
+  let normalized=((theta%period)+period)%period;
+  if(Math.abs(normalized)<1e-10||Math.abs(normalized-period)<1e-10)normalized=0;
+  const isZero=normalized===0;
+  const positive=isZero?period:normalized;
+  const negative=isZero?-period:normalized-period;
+  const formatDeg=v=>`<span class="math">${v<0?'−':''}${fmtNum(Math.abs(v)*180/Math.PI)}°</span>`;
+  const formatRad=v=>{
+    if(q.exact){let c=v/Math.PI;for(let d=1;d<=240;d++){let n=Math.round(c*d);if(Math.abs(c-n/d)<1e-7)return cotMath(n,d,true);}}
+    return `<span class="math">${v<0?'−':''}${fmtNum(Math.abs(v))} rad</span>`;
+  };
+  const valHTML=v=>cotUnit==='deg'?formatDeg(v):formatRad(v);
+  const thetaLabel=valHTML(theta),pHTML=valHTML(positive),mHTML=valHTML(negative);
+  // Use the ORIGINAL angle in every equation: θ + n·period. Choose n values
+  // so the resulting angle has the requested sign; n itself may have either sign.
+  const nFirstPositive=Math.floor(-theta/period)+1;
+  const nLastNegative=Math.ceil(-theta/period)-1;
+  const makeList=(start,step)=>Array.from({length:5},(_,i)=>{
+    const n=start+i*step, v=theta+n*period;
+    const nText=n<0?`−${Math.abs(n)}`:`${n}`;
+    const op=cotUnit==='deg'?`${nText}(360°)`:`${nText}(2π)`;
+    const plusN=n<0?`− ${Math.abs(n)}(${cotUnit==='deg'?'360°':'2π'})`:`+ ${n}(${cotUnit==='deg'?'360°':'2π'})`;
+    return `<li><span class="math">${thetaLabel} ${plusN}</span> = ${valHTML(v)} <span class="math">(n = ${nText})</span></li>`;
+  }).join('');
+  const positiveList=makeList(nFirstPositive,1);
+  const negativeList=makeList(nLastNegative,-1);
+  const formula=cotUnit==='deg'?`θ + n(360°), &nbsp; n ∈ ℤ`:`θ + n(2π), &nbsp; n ∈ ℤ`;
+  box.innerHTML=`<h3>الزوايا المشتركة</h3><p dir="ltr" class="math" style="display:flex;justify-content:center;font-size:23px">${formula}</p><p>الزاوية المعطاة: <strong>${thetaLabel}</strong></p><p>الزاوية المشتركة الموجبة ضمن دورة واحدة: <strong>${pHTML}</strong></p><p>الزاوية المشتركة السالبة ضمن دورة واحدة: <strong>${mHTML}</strong></p><h4>5 زوايا موجبة</h4><ol dir="ltr">${positiveList}</ol><h4>5 زوايا سالبة</h4><ol dir="ltr">${negativeList}</ol><h4>موقع الزاوية بالنسبة للدورات الكاملة</h4>${cotNumberLine(theta,period)}`;
+ }catch(e){box.innerHTML=e.message?`<p>${e.message}</p>`:'';}
+}
+$('cotRad').addEventListener('click',()=>{cotUnit='rad';$('cotRad').classList.add('selected');$('cotDeg').classList.remove('selected');});
+$('cotDeg').addEventListener('click',()=>{cotUnit='deg';$('cotDeg').classList.add('selected');$('cotRad').classList.remove('selected');});
+$('cotBtn').addEventListener('click',cotShow);$('cotInput').addEventListener('keydown',e=>{if(e.key==='Enter')cotShow();});
+$('cotKeypad').addEventListener('click',e=>{let v=e.target.dataset.cot;if(v){let i=$('cotInput'),a=i.selectionStart??i.value.length,b=i.selectionEnd??i.value.length;i.value=i.value.slice(0,a)+v+i.value.slice(b);i.focus();i.setSelectionRange(a+v.length,a+v.length);}});
+$('cotBack').addEventListener('click',()=>{let i=$('cotInput'),a=i.selectionStart??i.value.length,b=i.selectionEnd??i.value.length;if(a===b&&a>0)a--;i.value=i.value.slice(0,a)+i.value.slice(b);i.focus();i.setSelectionRange(a,a);});
+$('cotClear').addEventListener('click',()=>{$('cotInput').value='';$('cotResult').innerHTML='';$('cotInput').focus();});
+
+
+</script>
+</body>
+</html>
